@@ -16,7 +16,7 @@
 
 ## 安装
 
-需要 DeepSeek Harness `0.2.1-rc.x`，Node.js `^22.19.0 || >=24.0.0`。
+需要 DeepSeek Harness `0.3.0-rc.x`（`>=0.3.0-rc.1 <0.4.0-0`），Node.js `^22.19.0 || >=24.0.0`。
 
 在 **设置 → 插件** 里从本地目录安装这个 checkout，选中 `dsh-handitoff`，然后重启。CLI 备选：
 

@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-13
+
+### Changed
+
+- Require DeepSeek Harness `>=0.3.0-rc.1 <0.4.0-0`; peer ranges follow the 0.3.0
+  line (`@deepseek-ai/cordis ^4.2.0`, `@deepseek-ai/dsh-llm ^0.3.0-rc.1`,
+  `@deepseek-ai/dsh-session-projection ^0.3.0-rc.1`,
+  `@deepseek-ai/schemastery ^3.20.0`). The unused `@deepseek-ai/dsh-tools` peer
+  is removed.
+- Adapt to the 0.3.0 session-state API: `sessionProjections.register()` is
+  awaited and the returned handle's `stateOf(session)` replaces the deprecated
+  key-addressed read; the shipped projections folded into the handoff facts are
+  read through `sessionProjections.getProjections(session, keys)`.
+
 ## [0.1.4] - 2026-11-26
 
 ### Fixed

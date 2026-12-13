@@ -24,7 +24,7 @@ The package is **dsh-handitoff**; the command is still `/handitoff`.
 
 ## Install
 
-Requires DeepSeek Harness `0.2.1-rc.x` and Node.js `^22.19.0 || >=24.0.0`.
+Requires DeepSeek Harness `0.3.0-rc.x` (`>=0.3.0-rc.1 <0.4.0-0`) and Node.js `^22.19.0 || >=24.0.0`.
 
 In **Settings → Plugins**, install a bundle from this local checkout, select
 `dsh-handitoff`, and restart. CLI alternative:
