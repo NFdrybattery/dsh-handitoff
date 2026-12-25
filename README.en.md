@@ -14,11 +14,23 @@ The package is **dsh-handitoff**; the command is still `/handitoff`.
 - Section 12 is appended by the plugin from the Session log after the model
   finishes; the agent does not transcribe or verify it. `recentRounds` defaults
   to 5.
-- **Handoff and continue** in the Session **⋯** menu waits for the old model,
-  creates a new Session, and reads only the document. The command result is a
-  collapsed card instead of a long prompt.
-- `/handitoff resume` injects a brief; `/handitoff resume --latest --wake` also wakes
-  the model from the command handler.
+- **Handoff and continue** in the Session **⋯** menu and a **Handoff** button next
+  to the Session title share the one-click flow: wait for the old model, create a
+  new Session, and read only the document.
+- A brand-new (empty) Session shows no plugin Handoff button (DSH hides the
+  header action row). Type `/handitoff` in the composer to open DSH's native
+  question card: **Execute handoff** runs the normal flow; **Load handoff** lists
+  the existing handoff documents in this workspace, and after selecting and
+  confirming one injects the resume brief into this Session and wakes the model
+  to continue from it. The plugin renders no modal of its own.
+- The confirmation card has no timeout: it can stay open for a long time before
+  confirming without aborting the flow.
+- `/handitoff load [id]` chooses or loads an existing handoff document, injects
+  the brief and wakes the model to continue; `/handitoff list` shows available
+  documents.
+- The `/handitoff archive` command and the old `update`/`status` aliases and
+  option flags were removed; `resume` remains only as an internal one-click step
+  and is not shown in help. Existing archived task rows are kept as history.
 - Tasks expire after one day by default; documents live under
   `<workspace>/.dsh/dsh-handitoff/`.
 
@@ -49,17 +61,19 @@ The first run with the new default migrates the old
 
 ## Usage
 
-### Write a handoff document
+### Commands
 
 ```text
-/handitoff
-/handitoff status
-/handitoff list
+/handitoff                    Hand off this Session: write or update HANDOFF.md
+/handitoff load               Choose an existing handoff document, load it here and continue
+/handitoff load <id>          Load the handoff document with this id directly
+/handitoff list               List this workspace's handoff documents (status, id, time, steps)
+/handitoff help               Show usage and hints
 ```
 
-`/handitoff` creates the task folder and sends a formatted instruction; the
-document is ready only after that model turn finishes. `/handitoff update` is the
-same action, `/handitoff --new` starts another task line.
+- `/handitoff` only sends the formatted instruction; the document is ready after that model turn finishes. In a brand-new Session it first asks whether to execute a handoff or load one.
+- `/handitoff load` without an id lists the loadable handoff documents for selection; after confirmation it injects the brief and wakes the model to continue. Use `/handitoff list` to inspect ids and statuses.
+- `/handitoff archive`, `status`, `update` and all option flags (`--latest/--wake/--new/--force` etc.) were removed; only `resume` remains as an internal one-click step. Existing archived task rows are kept only as history.
 
 Sections 0–11 are the handoff; section 12 records the most recent user/assistant
 rounds. The instruction requires real content in every section and facts from
@@ -67,43 +81,25 @@ the current Session.
 
 ### One-click handoff
 
-Session list **⋯** → **Handoff and continue**:
+Session header **Handoff**, or Session list **⋯** → **Handoff and continue** (a brand-new blank Session shows no button; type `/handitoff` there):
 
 1. the old model writes `HANDOFF.md` (sections 0–11);
 2. the turn is allowed to finish (up to 4 minutes), then the plugin appends
    section 12 directly from the Session log;
-3. a standard question card asks whether anything should be added; the default
-   option is "No, start handoff" and its input box is optional;
-4. on "Next": empty opens the new Session directly; text is inserted verbatim
+3. a standard question card asks for optional additions (Start handoff / Cancel);
+4. on confirmation: empty opens the new Session directly; text is inserted verbatim
    into the resume injection under "User supplement before takeover";
-5. the new Session runs `/handitoff resume --latest --wake`, reads the document,
-   reviews the project files, and gives a concise takeover summary.
+5. the new Session automatically loads the brief, wakes the model, reads the
+   document, reviews the project files, and gives a concise takeover summary.
 
 The first reply does not run commands or modify files.
 
-### Resume manually
+### Load an existing handoff
 
-```text
-/handitoff resume
-/handitoff resume --latest
-/handitoff resume --latest --wake
-/handitoff resume <taskId>
-```
-
-- Without `--wake`: inject only; send another message to continue.
-- With `--wake`: inject and start the model turn; this is the one-click path.
-- With several pending tasks, use `--latest` or an explicit `taskId`.
-
-Re-running in the same Session reports “already resumed”; add `--force` to
-inject again.
-
-### Archive
-
-```text
-/handitoff archive <taskId>
-```
-
-The document stays on disk but is no longer a resume candidate.
+In a brand-new Session, type `/handitoff`, choose **Load handoff** in DSH's
+native question card, then pick and confirm one of the workspace's handoff
+documents. In any Session you can run `/handitoff load` and pick from the
+document list; every document picker has a **Cancel** option.
 
 ## Configuration
 
@@ -156,11 +152,12 @@ Add `.dsh/` to `.gitignore` if handoff notes should not be committed.
 ## Limitations
 
 - The document is model-written; quality depends on following the template.
-  `/handitoff status` shows whether the file exists.
-- One-click requires a Session with a workspace; blank Sessions do not show the
-  menu item.
-- If frontmatter `task_id` is missing, `/handitoff resume` refuses the document;
-  run `/handitoff` again.
+  `/handitoff list` shows each document's status.
+- One-click requires a Session with a workspace; a brand-new blank Session
+  shows no plugin Handoff button, so type `/handitoff` there to load an existing
+  handoff document.
+- If frontmatter `task_id` is missing or the document structure is incomplete,
+  it cannot be loaded; regenerate it with `/handitoff` in the source Session.
 - `index.json` is metadata for discovery and cleanup, not handoff content.
 
 ## Development

@@ -4,6 +4,66 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-25
+
+### Fixed
+
+- Leaving the handoff confirmation card unanswered for more than ten minutes no
+  longer aborts the one-click flow. The Client wait now has no deadline (the
+  card itself has no UI timeout) and waits until the Host records the answer, so
+  confirming later still creates the new Session and resumes the handoff.
+- The ask-supplement handler now records an `askError` outcome when the question
+  service fails, so the Client stops with a clear message instead of waiting.
+
+### Added
+
+- A manual **Handoff** button in the Session header (next to the title actions)
+  that runs the same one-click handoff flow; the sidebar menu item is kept.
+  A brand-new blank Session intentionally shows no plugin Handoff button; its
+  header action row is hidden by DSH. Workspace lookup falls back to the Session
+  cwd when the Workspace row does not list a new Session yet.
+- In a brand-new (empty) Session, typing `/handitoff` shows DSH's native question
+  card offering **Execute handoff** (normal handoff) or **Load handoff**. Loading
+  lists the existing workspace handoff documents; after selecting and confirming
+  one, the plugin injects the resume brief into this new Session and wakes the
+  model to continue from that document. No client-side or plugin-owned dialog UI
+  is used.
+
+### Changed
+
+- Fresh-session handoff options and document pickers now use DSH native
+  question cards exclusively; the plugin-owned modal/dialog UI was removed. The
+  Host `/handitoff` command asks execute/load in a blank Session, and document
+  selection cards include an explicit Cancel option. The compact Handoff button
+  that used to appear above the composer in blank Sessions was removed.
+- Simplified the public `/handitoff` command surface to: `/handitoff` (hand off
+  this Session), `/handitoff load [编号]` (pick or load an existing document and
+  continue), `/handitoff list`, and `/handitoff help`. The `/handitoff archive`
+  command (both interactive and with an id), `status`, `update` and every
+  option flag (`--latest/--wake/--new/--force/--confirmed/--supplement` etc.)
+  were removed. Only the internal `resume` and `finalize` subcommands remain
+  hidden for the one-click Client flow; help text, input hints, result messages
+  and error prompts were rewritten to be shorter and explicit.
+- Deduplicated the one-click protocol: `append-recent` and `ask-supplement`
+  were merged into a single internal `finalize` command (it records an error
+  outcome if appending the transcript fails, so the Client never waits on a
+  missing answer). `commandStatus` was deleted, the resume path always wakes the
+  model and no longer supports non-wake injection or re-inject flags, and
+  `pickResumeTask` was reduced to explicit id / newest pending / already-resumed
+  selection. The command parser now returns only `subcommand`, `taskId`, `help`.
+- Restyled the step-threshold reminder to match the DSH composer dock bar (the
+  same look as the `dsh-timeline` task progress bar): shared width formula
+  (`--dsh-composer-side-clearance`, `--dsh-composer-card-max-width`,
+  `--dsh-composer-dock-inset`), 36px rounded bar using the same surface/elevation
+  tokens, and pill actions for postpone/handoff. The bar shows only the reminder
+  text and actions (no progress bar or percentage); button text uses an explicit
+  13px/20px weight-500 style without compositing filters so it stays crisp. The
+  bar uses a blue brand/business-tinted surface, border, handoff icon and title
+  colour (`--dsh-handitoff-accent`, derived from
+  `--dsw-alias-state-business-primary` / `--dsw-alias-brand-primary` mixed with
+  theme label tokens) so it is clearly distinguishable from the neutral timeline
+  dock bar. It is a self-contained mirror, not a dependency on `dsh-timeline`.
+
 ## [0.2.0] - 2026-12-13
 
 ### Changed

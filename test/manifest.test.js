@@ -68,11 +68,93 @@ test('the step reminder is a Client banner, never Session content', () => {
   assert.match(source, /localStorage/)
   assert.match(source, /handoffNow/)
   assert.match(source, /postpone/)
+  // Reminder dock mirrors the timeline dock geometry: shared composer width
+  // formula and the 36px bar; no progress bar is shown.
+  assert.match(source, /dsh-handitoff-dock-bar/)
+  assert.ok(!source.includes('dsh-handitoff-dock-progress'))
+  assert.match(source, /4 \* var\(--dsh-composer-dock-inset/)
+  assert.match(source, /--dsw-specific-menu/)
+  // The reminder uses a blue brand/business-tinted surface, border, icon and
+  // title so it stands out from the neutral timeline progress bar.
+  assert.match(source, /dsh-handitoff-dock-icon/)
+  assert.match(source, /--dsh-handitoff-accent: var\(--dsw-alias-state-business-primary, var\(--dsw-alias-brand-primary/)
+  assert.ok(source.includes('color-mix(in srgb, var(--dsh-handitoff-accent)'))
+  assert.ok(!source.includes('--dsw-alias-state-warn-primary'))
   for (const host of ['lib/notice.js', 'lib/notice-core.js']) {
     assert.equal(existsSync(join(root, host)), false, `${host} must stay removed: the reminder is Client-only`)
   }
   const entry = readFileSync(join(root, 'lib', 'index.js'), 'utf8')
   assert.ok(!entry.includes('registerHandoffNotices'), 'the host half must not register a reminder')
+})
+
+test('a blank new Session shows no plugin Handoff button; the header entry is kept', () => {
+  const client = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
+  // DSH hides conversation.session.header.actions while the hero header is blank;
+  // the plugin deliberately adds no duplicate entry in that blank state.
+  assert.match(client, /conversation\.session\.header\.actions/)
+  assert.ok(!client.includes('BlankSessionHandoffDock'))
+  assert.ok(!client.includes('dsh-handitoff-blank'))
+  assert.ok(!client.includes('dsh-handitoff-composer'))
+  // The reminder bar still lives in the input dock for sessions past the threshold.
+  assert.match(client, /conversation\.input\.dock/)
+  assert.match(client, /useWorkspaceForSessionWithFallback/)
+})
+
+test('the manual handoff entry delegates fresh Sessions to native question cards', () => {
+  const client = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
+  // Header button for manual handoff; fresh Sessions call the Host `/handitoff`
+  // so DSH's native question card (execute handoff / load a document) is used.
+  assert.match(client, /conversation\.session\.header\.actions/)
+  assert.match(client, /reference\.binding\.session\.command\('\/handitoff'\)/)
+  assert.ok(!client.includes('HandoffDialogHost'))
+  assert.ok(!client.includes('openModeDialog'))
+  assert.ok(!client.includes('runLoadFlow'))
+  // The confirmation card can stay open indefinitely; no client deadline.
+  assert.ok(!client.includes('ASK_WAIT_MS'))
+  const commands = readFileSync(join(root, 'lib', 'commands.js'), 'utf8')
+  assert.match(commands, /function commandAskHandoffMode/)
+  assert.match(commands, /function isFreshSession/)
+  assert.match(commands, /function commandFinalize/)
+  assert.match(commands, /case 'finalize':/)
+  // Consolidated internal protocol: no separate flags, status or step commands.
+  assert.ok(!commands.includes('parsed.confirmed'))
+  assert.ok(!commands.includes('commandStatus'))
+  assert.ok(!commands.includes("case 'status'"))
+  assert.ok(!commands.includes("case 'append-recent'"))
+  assert.ok(!commands.includes("case 'ask-supplement'"))
+})
+
+test('the public slash commands are simplified and prompts are explicit', () => {
+  const commands = readFileSync(join(root, 'lib', 'commands.js'), 'utf8')
+  // Public set: /handitoff, load [id], list, help.
+  assert.match(commands, /\/handitoff load <编号>/)
+  assert.match(commands, /case 'load':/)
+  assert.match(commands, /async function commandLoad/)
+  assert.match(commands, /async function askTaskChoice/)
+  assert.match(commands, /\/handitoff help/)
+  // Archive was removed from the command surface and handler.
+  assert.ok(!commands.includes('/handitoff archive'))
+  assert.ok(!commands.includes('function commandArchive'))
+  assert.ok(!commands.includes("case 'archive'"))
+  // Old flags/subcommands no longer advertised in help.
+  assert.ok(!commands.includes('/handitoff resume [taskId]'))
+  assert.ok(!commands.includes('/handitoff --new'))
+  assert.ok(!commands.includes('/handitoff status            查看'))
+  // Clear messages for unknown usage and completed writes.
+  assert.match(commands, /未识别的命令用法/)
+  assert.match(commands, /已发送交接指令，正在生成交接文档/)
+})
+
+test('fresh-session and document pickers use native question cards with cancel', () => {
+  const client = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
+  assert.ok(!client.includes('dsh-handitoff-dialog'))
+  assert.ok(!client.includes('DIALOG_CSS'))
+  assert.ok(!client.includes('const DIALOG_STYLE = {'))
+  const commands = readFileSync(join(root, 'lib', 'commands.js'), 'utf8')
+  // Document pickers include an explicit Cancel option and handle it.
+  assert.match(commands, /const cancelLabel = config\?\.language === 'en' \? 'Cancel' : '取消'/)
+  assert.match(commands, /selected\.includes\(cancelLabel\)\) return \{ kind: 'cancelled' \}/)
+  assert.match(commands, /options: \[\.\.\.labels\.map\(\(label\) => \(\{ label \}\)\), \{ label: cancelLabel \}\]/)
 })
 
 test('the client half reads the confirmation answer from the task index', () => {
