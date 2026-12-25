@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="Handoff from an old session to a fresh session">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F4F8FF"/>
+      <stop offset="1" stop-color="#E7F0FF"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5B86FF"/>
+      <stop offset="1" stop-color="#2F5CE5"/>
+    </linearGradient>
+    <linearGradient id="soft" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F7FAFF"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="640" height="300" rx="24" fill="url(#bg)"/>
+  <circle cx="588" cy="54" r="46" fill="#DCE8FF" opacity="0.55"/>
+  <circle cx="52" cy="252" r="38" fill="#DCE8FF" opacity="0.45"/>
+
+  <!-- Old session window -->
+  <rect x="48" y="54" width="210" height="190" rx="20" fill="url(#soft)" stroke="#C7D8FF" stroke-width="2"/>
+  <path d="M68 54 H238 A20 20 0 0 1 258 74 V92 H48 V74 A20 20 0 0 1 68 54 Z" fill="#EEF4FF"/>
+  <circle cx="68" cy="73" r="4" fill="#A9BEFF"/>
+  <circle cx="82" cy="73" r="4" fill="#C4D3FF"/>
+  <circle cx="96" cy="73" r="4" fill="#D7E2FF"/>
+  <rect x="220" y="68" width="22" height="10" rx="5" fill="#C7D8FF"/>
+
+  <rect x="72" y="112" width="112" height="10" rx="5" fill="#AFC4FF"/>
+  <rect x="72" y="136" width="156" height="8" rx="4" fill="#D9E4FF"/>
+  <rect x="72" y="154" width="136" height="8" rx="4" fill="#E3ECFF"/>
+  <rect x="72" y="172" width="148" height="8" rx="4" fill="#E3ECFF"/>
+  <rect x="72" y="190" width="96" height="8" rx="4" fill="#D9E4FF"/>
+
+  <!-- Handoff document icon inside old window -->
+  <rect x="182" y="196" width="50" height="36" rx="9" fill="url(#accent)"/>
+  <rect x="193" y="206" width="28" height="4" rx="2" fill="#FFFFFF" opacity="0.95"/>
+  <rect x="193" y="216" width="20" height="4" rx="2" fill="#FFFFFF" opacity="0.8"/>
+
+  <!-- Handoff arrow -->
+  <path d="M270 150 H346" fill="none" stroke="url(#accent)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M334 134 L352 150 L334 166" fill="none" stroke="url(#accent)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="310" cy="150" r="17" fill="#FFFFFF" stroke="#C7D8FF" stroke-width="2"/>
+  <rect x="299" y="143" width="13" height="15" rx="3" fill="none" stroke="#4F7CFF" stroke-width="2"/>
+  <rect x="307" y="146" width="13" height="15" rx="3" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="2"/>
+
+  <!-- Fresh session window -->
+  <rect x="382" y="54" width="210" height="190" rx="20" fill="url(#soft)" stroke="#4F7CFF" stroke-width="2.5"/>
+  <path d="M402 54 H572 A20 20 0 0 1 592 74 V92 H382 V74 A20 20 0 0 1 402 54 Z" fill="#E8F0FF"/>
+  <circle cx="402" cy="73" r="4" fill="#7EA0FF"/>
+  <circle cx="416" cy="73" r="4" fill="#9DB7FF"/>
+  <circle cx="430" cy="73" r="4" fill="#B7CCFF"/>
+  <rect x="550" y="66" width="28" height="14" rx="7" fill="#4F7CFF" opacity="0.16"/>
+
+  <!-- Checklist rows -->
+  <circle cx="414" cy="122" r="10" fill="#E6EEFF"/>
+  <path d="M409.5 122 L413 125.5 L419 119.5" fill="none" stroke="#3D6BF0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="436" y="116" width="122" height="10" rx="5" fill="#AFC4FF"/>
+
+  <circle cx="414" cy="156" r="10" fill="#E6EEFF"/>
+  <path d="M409.5 156 L413 159.5 L419 153.5" fill="none" stroke="#3D6BF0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="436" y="150" width="142" height="9" rx="4.5" fill="#C7D8FF"/>
+
+  <circle cx="414" cy="190" r="10" fill="#E6EEFF"/>
+  <path d="M409.5 190 L413 193.5 L419 187.5" fill="none" stroke="#3D6BF0" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="436" y="184" width="116" height="9" rx="4.5" fill="#D2E0FF"/>
+
+  <rect x="404" y="212" width="166" height="14" rx="7" fill="#EEF4FF"/>
+  <rect x="418" y="216.5" width="86" height="5" rx="2.5" fill="#B7CCFF"/>
+
+  <!-- Small floating handoff badge above the arrow -->
+  <rect x="288" y="76" width="66" height="30" rx="15" fill="url(#accent)"/>
+  <rect x="302" y="86" width="12" height="13" rx="3" fill="none" stroke="#FFFFFF" stroke-width="2"/>
+  <rect x="309" y="88" width="12" height="13" rx="3" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="2"/>
+</svg>

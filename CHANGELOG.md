@@ -8,6 +8,12 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
+- Publishing metadata: localized `meta.title` and fuller `meta.description`
+  in `locale/en.json` and `locale/zh.json`, plus optional detail documents
+  `docs/DETAIL.md` / `docs/DETAIL.zh.md` showing a shared text-free
+  `docs/preview.svg` handoff illustration. `package.json` now includes `docs`
+  in its npm `files`, and `meta.detail` points at the localized documents.
+
 - Restored a compact blue **Handoff** button above the composer in a brand-new
   blank Session (hidden in normal Sessions, which keep the header button). It
   calls the hidden Host command `/handitoff load-choice`, which uses DSH's

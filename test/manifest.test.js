@@ -35,12 +35,28 @@ test('the manifest and bundle patch use the dsh-handitoff name', () => {
   assert.match(patch, /name:\s*'dsh-handitoff'/)
 })
 
-test('locale metadata relies on the package name instead of a custom title', () => {
+test('locale metadata provides localized titles, descriptions, and detail documents', () => {
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
+  assert.ok(Array.isArray(manifest.files) && manifest.files.includes('docs'), 'npm package must include docs')
   for (const locale of ['en', 'zh']) {
     const meta = JSON.parse(readFileSync(join(root, 'locale', `${locale}.json`), 'utf8'))
-    assert.equal(meta.meta?.title, undefined)
+    assert.equal(typeof meta.meta?.title, 'string')
+    assert.ok(meta.meta.title.length > 0)
     assert.equal(typeof meta.meta?.description, 'string')
+    assert.ok(meta.meta.description.length > 80)
+    assert.equal(typeof meta.meta?.detail, 'string')
+    const detailPath = join(root, meta.meta.detail)
+    assert.ok(existsSync(detailPath), `missing detail document: ${meta.meta.detail}`)
+    const lines = readFileSync(detailPath, 'utf8').trim().split('\n').map((line) => line.trim()).filter(Boolean)
+    assert.equal(lines.length, 1, `${meta.meta.detail} must contain exactly one feature image line`)
+    const match = /^!\[[^\]]+\]\(([^)]+)\)$/.exec(lines[0])
+    assert.ok(match, `${meta.meta.detail} must contain a Markdown image with alt text`)
+    assert.ok(existsSync(join(dirname(detailPath), match[1])), `missing detail image: ${match[1]}`)
   }
+  const svg = readFileSync(join(root, 'docs', 'preview.svg'), 'utf8')
+  assert.match(svg, /width="640" height="300" viewBox="0 0 640 300"/)
+  assert.ok(!/<(?:text|script|style|foreignObject)\b/i.test(svg))
+  assert.ok(!/\son[a-z]+\s*=/i.test(svg))
 })
 
 test('the one-click flow waits for the written document, not only the turn flag', () => {

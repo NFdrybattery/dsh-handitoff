@@ -1,5 +1,7 @@
 {
   "meta": {
-    "description": "Write a workspace handoff document from a long session, then resume the task in a fresh session."
+    "title": "Handitoff",
+    "description": "Long-session handoff and continuation for DeepSeek Harness. Use the Handoff button beside the session title (or ⋯ → Handoff and continue) to write HANDOFF.md, confirm the supplement card, and open a new session from it. In a blank session, the Handoff button above the composer opens native question cards to load an existing handoff document or cancel. Commands: /handitoff writes or updates the document; /handitoff load [id] picks or loads a workspace document; /handitoff list lists documents; /handitoff help shows usage. Documents are stored under <workspace>/.dsh/dsh-handitoff/ and expire after one day by default.",
+    "detail": "docs/DETAIL.md"
   }
 }

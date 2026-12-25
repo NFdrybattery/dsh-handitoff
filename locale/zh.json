@@ -1,5 +1,7 @@
 {
   "meta": {
-    "description": "从长会话生成工作区交接文档，并在新会话中快速接续任务。"
+    "title": "会话交接",
+    "description": "DeepSeek Harness 的长会话交接与接续插件。点击会话标题旁的「交接」或会话菜单的「交接并继续」，模型生成 HANDOFF.md 后在确认卡确认，插件会新建会话并唤醒模型接手。全新空白会话在输入框上方提供「交接」按钮，点击后用原生提问卡选择「载入交接 / 取消」，再选择当前工作区的交接文档载入本会话。命令：/handitoff 生成或更新文档，/handitoff load [编号] 选择或载入已有文档，/handitoff list 查看文档，/handitoff help 查看用法。文档保存在 <工作区>/.dsh/dsh-handitoff/，默认保留 1 天。",
+    "detail": "docs/DETAIL.zh.md"
   }
 }
