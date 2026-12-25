@@ -4,6 +4,47 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Restored a compact blue **Handoff** button above the composer in a brand-new
+  blank Session (hidden in normal Sessions, which keep the header button). It
+  calls the hidden Host command `/handitoff load-choice`, which uses DSH's
+  native question card first asking **载入交接 / 取消**, then lists the
+  workspace's loadable handoff documents with another Cancel option; choosing a
+  document injects its brief into this Session and wakes the model to continue.
+  The button is registered in `conversation.input.dock` (between the default
+  New-Session row and the composer card). If a previous dock row — for example
+  the multi-folder chip row — has free space, the button is portaled inline
+  after that row's existing content; otherwise it gets its own left-aligned row.
+  The default first row (`conversation.hero.options`) is not modified.
+
+### Fixed
+
+- Await `Session.readEvents()` (a `Promise<readonly SessionEvent[]>` in DSH
+  0.3.x) before calling array methods on Session events. Clicking Handoff no
+  longer fails with `sessionEvents(...).some is not a function`; the
+  synchronous `snapshotEvents()` remains as a fallback.
+- Handoff status messages are now stored and rendered per Session: switching to
+  another conversation no longer shows the previous Session's "writing handoff"
+  / progress bar there, and the old Session's transient "creating" status is
+  cleared when the flow moves to the new Session.
+- Cancelling the handoff confirmation now immediately replaces the writing
+  status with "已取消交接"; when the model's writing turn is stopped/finished
+  without producing the document, the flow fails fast with a clear message
+  instead of leaving "正在写交接文档" on screen. The `/handitoff` command result
+  text is neutral ("已发送交接指令。") so it does not keep claiming generation
+  after a cancel.
+
+### Changed
+
+- Handoff progress/status messages ("已发送交接指令…", creating, starting,
+  done, errors) now render in the composer input dock as a 36px blue-accented
+  dock bar mirroring the handoff reminder bar (green accent for success, red for
+  errors) instead of a floating toast centered in the interface. Very long
+  messages ellipsize with the full text available via the title tooltip.
+
 ## [0.2.1] - 2026-12-25
 
 ### Fixed
@@ -34,8 +75,9 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Fresh-session handoff options and document pickers now use DSH native
   question cards exclusively; the plugin-owned modal/dialog UI was removed. The
   Host `/handitoff` command asks execute/load in a blank Session, and document
-  selection cards include an explicit Cancel option. The compact Handoff button
-  that used to appear above the composer in blank Sessions was removed.
+  selection cards include an explicit Cancel option. The blank-Session compact
+  Handoff button was removed during the native-card rework and then restored
+  above the composer with a simplified load/cancel flow (see Added).
 - Simplified the public `/handitoff` command surface to: `/handitoff` (hand off
   this Session), `/handitoff load [编号]` (pick or load an existing document and
   continue), `/handitoff list`, and `/handitoff help`. The `/handitoff archive`

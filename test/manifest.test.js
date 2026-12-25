@@ -87,17 +87,31 @@ test('the step reminder is a Client banner, never Session content', () => {
   assert.ok(!entry.includes('registerHandoffNotices'), 'the host half must not register a reminder')
 })
 
-test('a blank new Session shows no plugin Handoff button; the header entry is kept', () => {
+test('a blank new Session joins an existing dock row between the first row and the composer', () => {
   const client = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
-  // DSH hides conversation.session.header.actions while the hero header is blank;
-  // the plugin deliberately adds no duplicate entry in that blank state.
-  assert.match(client, /conversation\.session\.header\.actions/)
-  assert.ok(!client.includes('BlankSessionHandoffDock'))
-  assert.ok(!client.includes('dsh-handitoff-blank'))
-  assert.ok(!client.includes('dsh-handitoff-composer'))
-  // The reminder bar still lives in the input dock for sessions past the threshold.
+  // DSH hides conversation.session.header.actions while the hero header is blank.
+  // The compact button stays in conversation.input.dock (between the default
+  // New-Session row and the input card); when a previous dock row such as the
+  // multi-folder chip row has room, it is portaled inline after that content.
+  assert.match(client, /function BlankSessionHandoffDock\(\{ session \}\)/)
+  assert.match(client, /className: 'dsh-handitoff-blank-action'/)
+  assert.match(client, /data-dsh-handitoff-blank/)
+  assert.match(client, /ReactDOM\.createPortal\(button, portalTarget\)/)
+  assert.match(client, /previous\.matches\('\[class\*="heroWorkspaceRow"\]'\)/)
+  // Walks through the slot outlet's display:contents/data-slot-item wrappers.
+  assert.match(client, /previousAcrossContents/)
+  assert.match(client, /isContents = \(element\) => window\.getComputedStyle\(element\)\.display === 'contents'/)
+  assert.match(client, /data-dsh-handitoff-anchor/)
+  assert.match(client, /command\('\/handitoff load-choice'\)/)
+  assert.match(client, /id: 'dsh-handitoff-blank', order: 390/)
+  assert.ok(!client.includes('conversation.hero.options'))
   assert.match(client, /conversation\.input\.dock/)
-  assert.match(client, /useWorkspaceForSessionWithFallback/)
+  assert.match(client, /conversation\.session\.header\.actions/)
+  const commands = readFileSync(join(root, 'lib', 'commands.js'), 'utf8')
+  assert.match(commands, /case 'load-choice':/)
+  assert.match(commands, /async function commandLoadChoice/)
+  assert.match(commands, /id: 'handoff-load-confirm'/)
+  assert.match(commands, /await askLoadDocument/)
 })
 
 test('the manual handoff entry delegates fresh Sessions to native question cards', () => {
@@ -142,7 +156,7 @@ test('the public slash commands are simplified and prompts are explicit', () => 
   assert.ok(!commands.includes('/handitoff status            查看'))
   // Clear messages for unknown usage and completed writes.
   assert.match(commands, /未识别的命令用法/)
-  assert.match(commands, /已发送交接指令，正在生成交接文档/)
+  assert.match(commands, /已发送交接指令。/)
 })
 
 test('fresh-session and document pickers use native question cards with cancel', () => {
@@ -155,6 +169,29 @@ test('fresh-session and document pickers use native question cards with cancel',
   assert.match(commands, /const cancelLabel = config\?\.language === 'en' \? 'Cancel' : '取消'/)
   assert.match(commands, /selected\.includes\(cancelLabel\)\) return \{ kind: 'cancelled' \}/)
   assert.match(commands, /options: \[\.\.\.labels\.map\(\(label\) => \(\{ label \}\)\), \{ label: cancelLabel \}\]/)
+})
+
+test('handoff status messages use the composer dock bar instead of a centered overlay', () => {
+  const client = readFileSync(join(root, 'lib', 'client.js'), 'utf8')
+  assert.match(client, /function StatusDock\(\{ sessionId \}\)/)
+  assert.match(client, /const state = useToast\(sessionId\)/)
+  assert.match(client, /const toastStore = \{ states: new Map\(\), timers: new Map\(\)/)
+  assert.match(client, /function pushToast\(sessionId, text, tone/)
+  assert.match(client, /clearToast\(sessionId\)/)
+  assert.match(client, /id: 'dsh-handitoff-status'/)
+  assert.match(client, /\.dsh-handitoff-dock-status\[data-tone="error"\]/)
+  assert.ok(!client.includes("id: 'dsh-handitoff-toast'"))
+})
+
+test('Session event reads await the async Session.readEvents() API', () => {
+  const commands = readFileSync(join(root, 'lib', 'commands.js'), 'utf8')
+  // DSH 0.3.x Session.readEvents() returns Promise<readonly SessionEvent[]>;
+  // treating it as an array breaks isFreshSession with `.some is not a function`.
+  assert.match(commands, /async function sessionEvents\(session\)/)
+  assert.match(commands, /await session\.readEvents\(\)/)
+  assert.match(commands, /await isFreshSession\(session\)/)
+  assert.match(commands, /foldSessionEvents\(await sessionEvents\(session\)/)
+  assert.ok(!commands.includes('session?.readEvents?.() ?? session?.snapshotEvents'))
 })
 
 test('the client half reads the confirmation answer from the task index', () => {

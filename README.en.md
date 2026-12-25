@@ -17,12 +17,17 @@ The package is **dsh-handitoff**; the command is still `/handitoff`.
 - **Handoff and continue** in the Session **⋯** menu and a **Handoff** button next
   to the Session title share the one-click flow: wait for the old model, create a
   new Session, and read only the document.
-- A brand-new (empty) Session shows no plugin Handoff button (DSH hides the
-  header action row). Type `/handitoff` in the composer to open DSH's native
-  question card: **Execute handoff** runs the normal flow; **Load handoff** lists
-  the existing handoff documents in this workspace, and after selecting and
-  confirming one injects the resume brief into this Session and wakes the model
-  to continue from it. The plugin renders no modal of its own.
+- A brand-new (empty) Session hides the header action row, so a compact blue
+  **Handoff** button appears in `conversation.input.dock` between the default
+  first options row and the composer card. If an existing dock row in that band
+  (for example the multi-folder chip row) has free space, the button is appended
+  inline after its existing content instead of starting a new row; otherwise it
+  gets its own row aligned with the input card. Clicking it shows DSH's native
+  question card with **Load handoff / Cancel**; choosing to load lists the
+  existing handoff documents in this workspace, and selecting and confirming one
+  injects the resume brief into this Session and wakes the model to continue
+  from it. Typing `/handitoff` still offers Execute handoff / Load handoff /
+  Cancel. The plugin renders no modal of its own.
 - The confirmation card has no timeout: it can stay open for a long time before
   confirming without aborting the flow.
 - `/handitoff load [id]` chooses or loads an existing handoff document, injects
@@ -81,7 +86,7 @@ the current Session.
 
 ### One-click handoff
 
-Session header **Handoff**, or Session list **⋯** → **Handoff and continue** (a brand-new blank Session shows no button; type `/handitoff` there):
+Session header **Handoff**, or Session list **⋯** → **Handoff and continue** (in a brand-new blank Session the compact Handoff button sits above the composer):
 
 1. the old model writes `HANDOFF.md` (sections 0–11);
 2. the turn is allowed to finish (up to 4 minutes), then the plugin appends
@@ -96,10 +101,11 @@ The first reply does not run commands or modify files.
 
 ### Load an existing handoff
 
-In a brand-new Session, type `/handitoff`, choose **Load handoff** in DSH's
-native question card, then pick and confirm one of the workspace's handoff
-documents. In any Session you can run `/handitoff load` and pick from the
-document list; every document picker has a **Cancel** option.
+In a brand-new Session, click the compact **Handoff** button above the composer;
+choose **Load handoff** in DSH's native question card, then pick and confirm one
+of the workspace's handoff documents. You can also type `/handitoff` and choose
+Load handoff. In any Session `/handitoff load` opens the document picker
+directly; every picker has a **Cancel** option.
 
 ## Configuration
 
@@ -154,8 +160,8 @@ Add `.dsh/` to `.gitignore` if handoff notes should not be committed.
 - The document is model-written; quality depends on following the template.
   `/handitoff list` shows each document's status.
 - One-click requires a Session with a workspace; a brand-new blank Session
-  shows no plugin Handoff button, so type `/handitoff` there to load an existing
-  handoff document.
+  offers a compact Handoff button above the composer for loading an existing
+  handoff document, and the header button appears once the Session has content.
 - If frontmatter `task_id` is missing or the document structure is incomplete,
   it cannot be loaded; regenerate it with `/handitoff` in the source Session.
 - `index.json` is metadata for discovery and cleanup, not handoff content.
